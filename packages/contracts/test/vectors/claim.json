@@ -1,0 +1,9 @@
+{
+  "vault": "0xa724D1E56879e51968c7c3548B4F33E09cD27150",
+  "chainId": 84532,
+  "giftId": "1",
+  "recipient": "0x5d8081056f57E682785AFcC8412ceb9BF770AF89",
+  "domainSeparator": "0x197c79a92a5d6c78efee45ce82a49cd36da49671d3e61ecc4f9b3581defdabb0",
+  "structHash": "0xea31b3e642751b09b8719206ae45ba4b2cfec0541ea21e09230f63948bc4c915",
+  "digest": "0x5f9591ac093a3052d0e5742d728a8c9fd2f6377484b4c519cb73e24e6bb6de79"
+}

@@ -1,0 +1,15 @@
+.git
+.env
+.env.*
+.agents
+.aws
+.codex
+.source
+.next*
+node_modules
+packages/contracts
+gifts
+*.sqlite
+*.sqlite-*
+*.db
+*.db-*

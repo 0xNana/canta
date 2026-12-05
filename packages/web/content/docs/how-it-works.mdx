@@ -1,0 +1,11 @@
+---
+title: How it works
+description: Create, send and claim a stock gift on Base Sepolia.
+---
+
+1. **Create.** Choose a test position you already hold, enter a quantity and add a private message. An optional unlock time sets when the recipient can first claim. The gift expires 7, 30 or 90 days after creation.
+2. **Send.** The vault takes custody of the tokens. Canta verifies the on-chain gift, then creates a private link. The browser encrypts the note and puts the one-time key in the URL fragment.
+3. **Claim.** The recipient opens the link, signs in and declares eligibility. Canta checks the recipient’s region and declaration before the relayer submits a claim. The vault checks the claim key and the time window. When the transaction settles, the recipient’s wallet holds the tokens.
+4. **Refund unclaimed gifts.** The vault holds a blocked or unopened gift until someone submits the refund after expiry. The sender can do this from **My gifts**. The vault returns the entire recorded position to the original sender’s wallet.
+
+The sender retains the refund right while the position is in escrow. Canta sponsors the recipient’s claim fees. Base Sepolia test tokens have no backing or equity rights.

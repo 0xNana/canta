@@ -1,0 +1,8 @@
+{
+  "vault": "0xa724D1E56879e51968c7c3548B4F33E09cD27150",
+  "chainId": 84532,
+  "sender": "0x436535C34E5CD731265576C0916D45d6F1233D7a",
+  "domainSeparator": "0x197c79a92a5d6c78efee45ce82a49cd36da49671d3e61ecc4f9b3581defdabb0",
+  "structHash": "0xf7f672ea8d49494eee5feeb68b08eefc3a6ca29269b90ddf6744ae1cc1986cec",
+  "digest": "0x60e68224303231a482c450efe10c782beac0d3d0fd272e2a5de00e34684de72e"
+}

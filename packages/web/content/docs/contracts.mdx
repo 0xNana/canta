@@ -1,0 +1,14 @@
+---
+title: Contracts
+description: Deploy and inspect CantaVault on Base Sepolia.
+---
+
+Configure a Base Sepolia deployment of **CantaVault** on chain 84532. Set the same vault address in `CANTA_VAULT_ADDRESS` for the server and `NEXT_PUBLIC_CANTA_VAULT_ADDRESS` for the browser.
+
+The vault lists the ERC-20 addresses supplied at deployment. The optional demo-stock deployment script issues tNVDA, tAAPL and tMSFT to the deployer as unbacked test tokens.
+
+`createGift` opens the claim window immediately. `createGiftWithUnlock` accepts an unlock timestamp between creation and expiry. The relayer can claim only once, starting at the unlock timestamp and strictly before expiry. From expiry, anyone can call `refund(giftId)`; the transaction always pays the original sender. Claim pauses preserve access to refunds.
+
+The EIP-712 domain is `Canta`, version `1`, bound to chain ID and vault address. Token transfers also enforce rules the deployed ERC-20 implements.
+
+Use `packages/contracts/verify.sh` to verify the deployed contract. [Base Sepolia explorer](https://base-sepolia.blockscout.com)

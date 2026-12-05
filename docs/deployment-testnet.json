@@ -1,0 +1,55 @@
+{
+  "network": "Base Sepolia",
+  "chainId": 84532,
+  "rpc": "https://sepolia.base.org",
+  "explorer": "https://base-sepolia.blockscout.com",
+  "vault": "0x6815D8d4E3a306AfC20B05b7c1dEb8beF6441936",
+  "deployer": "0x52F016116508986c6ef2419266075cD7C4C01434",
+  "owner": "0x52F016116508986c6ef2419266075cD7C4C01434",
+  "relayer": "0x784CF42E24714b59cF568962FbD16859AA8e3758",
+  "tokens": [
+    {
+      "symbol": "tNVDA",
+      "name": "NVIDIA (Demo)",
+      "address": "0xCBE6dF9722be9c40d18ed3d6263e42C74312C441",
+      "txHash": "0x877d66ea6ab0c460ff5d271d9283e039828e881eb4f866adcbf2c4de43381475",
+      "blockNumber": 67647162
+    },
+    {
+      "symbol": "tAAPL",
+      "name": "Apple (Demo)",
+      "address": "0x6CC26bbDba229656F598955402c8980239226986",
+      "txHash": "0xd21b5b24483ba7db45dfddcd884254a9807fa8aefd7ed2b68b36219df97f78a3",
+      "blockNumber": 67647169
+    },
+    {
+      "symbol": "tMSFT",
+      "name": "Microsoft (Demo)",
+      "address": "0xf514A04Ca0e188478EDf920C73C3D44BEb7c9f4e",
+      "txHash": "0xe401ea2a5ffa3f3cd56e7cc04b13d5e6578a6925a01f5d5ad7ef60f22667d009",
+      "blockNumber": 67647177
+    }
+  ],
+  "transactions": [
+    {
+      "contract": "tNVDA",
+      "hash": "0x877d66ea6ab0c460ff5d271d9283e039828e881eb4f866adcbf2c4de43381475",
+      "blockNumber": 67647162
+    },
+    {
+      "contract": "tAAPL",
+      "hash": "0xd21b5b24483ba7db45dfddcd884254a9807fa8aefd7ed2b68b36219df97f78a3",
+      "blockNumber": 67647169
+    },
+    {
+      "contract": "tMSFT",
+      "hash": "0xe401ea2a5ffa3f3cd56e7cc04b13d5e6578a6925a01f5d5ad7ef60f22667d009",
+      "blockNumber": 67647177
+    },
+    {
+      "contract": "CantaVault",
+      "hash": "0x8cbcd6782a17785c8433f53322fd89b6e738ef22a934192dd7a89128405b535d",
+      "blockNumber": 67647313
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+---
+title: Getting started
+description: Set up Canta on Base Sepolia.
+---
+
+## Network
+
+| Setting | Value |
+| --- | --- |
+| Network | Base Sepolia |
+| Chain ID | 84532 |
+| Gas token | Test ETH |
+| RPC | https://sepolia.base.org |
+| Explorer | https://base-sepolia.blockscout.com |
+
+These settings come from [Base’s network guide](https://docs.base.org/get-started/connect-to-base). Obtain test ETH from the [testnet faucet](https://docs.base.org/get-started/get-funds).
+
+## Run locally
+
+```sh
+npm ci
+cp .env.example .env
+npm run dev --workspace=@canta/web
+```
+
+Set `NEXT_PUBLIC_PRIVY_APP_ID`, both vault settings, `RELAYER_PRIVATE_KEY`, and `CANTA_PUBLIC_ORIGIN`. Use shared Upstash credentials for a hosted server, or `CANTA_ALLOW_MEMORY_STORE=1` locally. Local requests use `CANTA_DEV_COUNTRY` (for example GH).
+
+## Deploy a test vault
+
+```sh
+cd packages/contracts
+./install-deps.sh
+./deploy.sh testnet
+```
+
+Set `DEPLOYER_PRIVATE_KEY` and a separate `CANTA_RELAYER_ADDRESS` first. The deployer must have test ETH. Set `CANTA_STOCK_ADDRESSES` to the testnet ERC-20s to list. The script creates CantaVault. Set `CANTA_VAULT_ADDRESS` and `NEXT_PUBLIC_CANTA_VAULT_ADDRESS` to the printed vault address, then rebuild the web app. They must match.
+
+## Get stocks on testnet
+
+Use `./deploy.sh demo-stocks` to issue unbacked demo tokens to the deployer. Put their addresses in `CANTA_STOCK_ADDRESSES` before deploying the vault. Transfer some test units to the sender’s wallet.
+
+The interactive demo on the home page simulates the lifecycle without connecting a wallet.

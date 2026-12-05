@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { isAddress, type Address } from "viem";
+import { cantaApiOrigin } from "@/lib/api";
 
 /**
  * One stock from GET /api/stocks. testnet stock tokens have no dollar valuation.
@@ -68,7 +69,7 @@ function parseStocks(body: unknown): Stock[] | null {
 
 async function fetchStocks(): Promise<Stock[] | null> {
   try {
-    const response = await fetch("/api/stocks", { signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS), headers: { accept: "application/json" } });
+    const response = await fetch(`${cantaApiOrigin()}/api/stocks`, { signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS), headers: { accept: "application/json" } });
     if (!response.ok) return null;
     return parseStocks(await response.json());
   } catch {

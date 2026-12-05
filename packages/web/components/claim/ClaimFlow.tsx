@@ -4,6 +4,7 @@ import { getEmbeddedConnectedWallet, usePrivy, useWallets } from "@privy-io/reac
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Address, Hex } from "viem";
 import { claimGift, ClaimFlowError, loadGift, type GiftView } from "@canta/core/src/client/claim.js";
+import { cantaApiOrigin } from "@/lib/api";
 import { useSignInAvailable } from "@/components/privy/CantaPrivy";
 import { publicClient, VAULT } from "@/lib/chain";
 import { useStocks } from "@/lib/stocks";
@@ -47,7 +48,7 @@ async function chainSeconds(): Promise<bigint> {
 }
 
 function claimDeps() {
-  return { fetch: window.fetch.bind(window), origin: window.location.origin, publicClient, vault: VAULT };
+  return { fetch: window.fetch.bind(window), origin: window.location.origin, apiOrigin: cantaApiOrigin(), publicClient, vault: VAULT };
 }
 
 // Turns a made-up development scenario into the same states the real flow uses.

@@ -15,6 +15,7 @@ import { useMediaQuery } from "@/components/hero/useMediaQuery";
 import { V_MARK_PATH } from "@/components/hero/VMark";
 import { CantaPrivy, useSignInAvailable } from "@/components/privy/CantaPrivy";
 import { publicClient, VAULT, VAULT_CONFIGURED } from "@/lib/chain";
+import { cantaApiOrigin } from "@/lib/api";
 import { displayName, formatShares } from "@/lib/stocks";
 import "./judges.css";
 
@@ -333,7 +334,7 @@ async function readArrival(giftId: bigint): Promise<{ shares: string; name: stri
   for (let attempt = 0; attempt < GIFT_TRIES; attempt += 1) {
     if (attempt > 0) await new Promise((resolve) => window.setTimeout(resolve, GIFT_RETRY_MS));
     try {
-      const reply = await callCanta({ fetch: window.fetch.bind(window), origin: window.location.origin }, "GET", `/api/gift/${giftId}`, { timeoutMs: GIFT_TIMEOUT_MS });
+      const reply = await callCanta({ fetch: window.fetch.bind(window), origin: window.location.origin, apiOrigin: cantaApiOrigin() }, "GET", `/api/gift/${giftId}`, { timeoutMs: GIFT_TIMEOUT_MS });
       if (reply.status !== 200 || typeof reply.body !== "object" || reply.body === null) continue;
       const { name, shares } = reply.body as Record<string, unknown>;
       if (typeof name !== "string" || name === "" || name.length > MAX_NAME_CHARS) continue;
@@ -496,7 +497,7 @@ function JudgesStage() {
         return signature as Hex;
       };
       const { giftId, txHash } = await claimJudgeGift(
-        { fetch: window.fetch.bind(window), origin: window.location.origin, publicClient, vault: VAULT },
+        { fetch: window.fetch.bind(window), origin: window.location.origin, apiOrigin: cantaApiOrigin(), publicClient, vault: VAULT },
         {
           judgeCode: code.trim(),
           // A missing token goes in as empty text, which core refuses with its own "sign in again" sentence.

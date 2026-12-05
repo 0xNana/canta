@@ -20,10 +20,8 @@ const WEB_DIR = fileURLToPath(new URL("./", import.meta.url));
 const CORE_SRC = fileURLToPath(new URL("../core/src/", import.meta.url));
 
 const nextConfig: NextConfig = {
-  output: "standalone",
   // The web workspace pins TypeScript 6 and can use its compiler API for builds.
   experimental: { useTypeScriptCli: false },
-  serverExternalPackages: ["ip-location-api"],
   outputFileTracingRoot: fileURLToPath(new URL("../../", import.meta.url)),
   // Verification builds point this at a second folder so they never touch the running dev server's.
   distDir: process.env.NEXT_DIST_DIR || ".next",
@@ -33,9 +31,6 @@ const nextConfig: NextConfig = {
   // The gift link's share image renders on request and reads its fonts from app/og at run time.
   outputFileTracingIncludes: {
     "/g/[id]/opengraph-image": ["./app/og/*"],
-    // The GeoIP updater runs in a child process, so tracing cannot see these runtime imports.
-    "/api/*": ["ip-location-api", "@fast-csv/parse", "ip-address", "dayjs", "yauzl", "pend"]
-      .map((name) => `../../node_modules/${name}/**/*`),
   },
   // Builds run on webpack, not Turbopack: core is TypeScript source imported by ".js" paths, which
   // Turbopack 16.4 cannot map to the ".ts" files and webpack's extensionAlias can.
@@ -67,8 +62,8 @@ const nextConfig: NextConfig = {
     return config;
   },
   // C13: no redirects are configured anywhere, so nothing under /g/ can send the claim tab to
-  // another origin. The API sets its own headers in core's http.ts, so only pages get these. The
-  // Content Security Policy is not here: proxy.ts sets it, with a fresh script nonce per request.
+  // another origin. The Content Security Policy is not here: proxy.ts sets it, with a fresh
+  // script nonce per request.
   async headers() {
     return [
       {

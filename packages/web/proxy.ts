@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { cantaApiOrigin } from "@/lib/api";
 
 // The same public node as DEFAULT_BASE_SEPOLIA_RPC_URL in packages/core/src/chain.ts. The browser never gets
 // the server's BASE_SEPOLIA_RPC_URL, which may carry a provider key.
@@ -17,6 +18,7 @@ const PRIVY_CONNECT = [
   "https://explorer-api.walletconnect.com",
 ];
 const TURNSTILE = "https://challenges.cloudflare.com";
+const CANTA_API_ORIGIN = cantaApiOrigin();
 
 // React rebuilds server error stacks with eval in development only; production never allows it.
 const DEV_EVAL = process.env.NODE_ENV === "development" ? ["'unsafe-eval'"] : [];
@@ -40,7 +42,7 @@ function contentSecurityPolicy(nonce: string): string {
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob: https://explorer-api.walletconnect.com",
     "font-src 'self'",
-    ["connect-src 'self'", BASE_SEPOLIA_RPC_ORIGIN, ...PRIVY_CONNECT].join(" "),
+    ["connect-src 'self'", BASE_SEPOLIA_RPC_ORIGIN, CANTA_API_ORIGIN, ...PRIVY_CONNECT].join(" "),
     ["child-src", ...PRIVY_FRAMES].join(" "),
     ["frame-src", ...PRIVY_FRAMES, TURNSTILE].join(" "),
     "worker-src 'self'",

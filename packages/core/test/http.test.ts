@@ -13,7 +13,7 @@ vi.mock("../src/claim.js", async (importOriginal) => ({ ...(await importOriginal
 vi.mock("../src/judge.js", async (importOriginal) => ({ ...(await importOriginal<typeof import("../src/judge.js")>()), handleJudgeClaim: vi.fn() }));
 
 import { handleClaim } from "../src/claim.js";
-import { clientFromHeaders, json, MAX_BODY_BYTES, route, type CantaRequest, type ServerDeps } from "../src/http.js";
+import { clientFromHeaders, corsHeaders, corsPreflightHeaders, json, MAX_BODY_BYTES, route, type CantaRequest, type ServerDeps } from "../src/http.js";
 import { handleJudgeClaim, hashClientId } from "../src/judge.js";
 import { handleHeldQuote } from "../src/quote.js";
 import { handleGiftStatus } from "../src/status.js";
@@ -369,7 +369,6 @@ describe("clientFromHeaders", () => {
       "x-real-ip": "::ffff:198.51.100.9",
       "x-railway-edge": "edge/test",
       "x-forwarded-for": "203.0.113.7",
-      "fly-client-ip": "203.0.113.7",
       "x-vercel-ip-country": "GH",
       "cf-ipcountry": "GH",
     }, "railway", { devCountry: "GH" })).toEqual({ clientIp: "198.51.100.9", country: null, region: null });
@@ -385,11 +384,6 @@ describe("clientFromHeaders", () => {
     }
   });
 
-  it("uses Fly's client IP without trusting spoofed geography or treating the edge region as the visitor's place", () => {
-    expect(clientFromHeaders({ "fly-client-ip": "198.51.100.9", "fly-region": "lhr", "x-real-ip": "203.0.113.7", "x-vercel-ip-country": "GH", "cf-ipcountry": "GH" }, "fly", { devCountry: "GH" })).toEqual({ clientIp: "198.51.100.9", country: null, region: null });
-    expect(clientFromHeaders({ "fly-client-ip": "198.51.100.9, 203.0.113.7" }, "fly").clientIp).toBeNull();
-    expect(clientFromHeaders({}, "fly")).toEqual({ clientIp: null, country: null, region: null });
-  });
   it("on Vercel reads x-real-ip and the Vercel place headers, never X-Forwarded-For", () => {
     expect(
       clientFromHeaders({ "x-real-ip": "198.51.100.9", "x-forwarded-for": "10.0.0.1", "x-vercel-ip-country": "IN", "x-vercel-ip-country-region": "KA" }, "vercel"),
@@ -410,5 +404,32 @@ describe("clientFromHeaders", () => {
     expect(clientFromHeaders(headers, "local", { socketIp: "::1" })).toEqual({ clientIp: "::1", country: null, region: null });
     expect(clientFromHeaders(headers, "local")).toEqual({ clientIp: null, country: null, region: null });
     expect(clientFromHeaders(headers, "other" as "local")).toEqual({ clientIp: null, country: null, region: null });
+  });
+});
+
+describe("CORS", () => {
+  const allowedOrigin = "https://canta.example";
+
+  it("allows only the configured origin on API responses", () => {
+    expect(corsHeaders(allowedOrigin, allowedOrigin)).toEqual({
+      "Access-Control-Allow-Origin": allowedOrigin,
+      Vary: "Origin",
+    });
+    expect(corsHeaders("https://other.example", allowedOrigin)).toEqual({});
+    expect(corsHeaders(undefined, allowedOrigin)).toEqual({});
+  });
+
+  it("accepts only GET/POST preflights with the JSON content-type header", () => {
+    expect(corsPreflightHeaders(allowedOrigin, "GET", undefined, allowedOrigin)).toMatchObject({
+      "Access-Control-Allow-Methods": "GET",
+    });
+    expect(corsPreflightHeaders(allowedOrigin, "POST", "content-type", allowedOrigin)).toMatchObject({
+      "Access-Control-Allow-Origin": allowedOrigin,
+      "Access-Control-Allow-Methods": "POST",
+      "Access-Control-Allow-Headers": "Content-Type",
+    });
+    expect(corsPreflightHeaders("https://other.example", "POST", "content-type", allowedOrigin)).toBeNull();
+    expect(corsPreflightHeaders(allowedOrigin, "DELETE", "content-type", allowedOrigin)).toBeNull();
+    expect(corsPreflightHeaders(allowedOrigin, "POST", "content-type, authorization", allowedOrigin)).toBeNull();
   });
 });

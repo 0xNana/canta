@@ -11,6 +11,8 @@ Canta is a TypeScript workspace with a Next.js web app, a framework-independent 
 
 ## Network and deployment
 
+The Next.js frontend is deployed on Vercel and the API runs as a separate Railway service. Browser requests go directly to the API origin, while gift links continue to use the frontend origin. Railway restricts browser CORS requests to `CANTA_PUBLIC_ORIGIN`; see [Vercel deployment](docs/vercel-deployment.md) and [Railway deployment](docs/railway-deployment.md).
+
 `packages/core/src/network.ts` is the shared viem chain definition. Core readers verify `eth_chainId` before reading money state. Wallets switch to 84532 before signing. Browser RPC access uses the public testnet endpoint permitted by the CSP; server RPC credentials remain server-only.
 
 The server requires `CANTA_VAULT_ADDRESS`. The browser requires `NEXT_PUBLIC_CANTA_VAULT_ADDRESS` at build time. There is no previous-network fallback. The server verifies its relayer matches the deployed vault and rejects a mismatched public vault setting when supplied.
@@ -25,7 +27,7 @@ Before creation, a pending record stores the random claim key locally. After min
 
 The gift fragment is removed from the address bar before sign-in is loaded. Privy creates a wallet via email or Google sign-in. Claim signatures use EIP-712 name `Canta`, version `1`, chain 84532 and the deployed vault. The link key signs for the recipient wallet. The server applies the demo eligibility policy before using the relayer; the browser verifies the receipt before showing success.
 
-Delivery is sponsored for all testnet gifts. There is no paid wrap gate. SQLite on a persistent Fly volume coordinates locks, limits and retries on one Machine. Upstash supports deployments across hosts. In-memory records require an explicit local-development flag.
+Delivery is sponsored for all testnet gifts. There is no paid wrap gate. The Railway deployment uses SQLite on a persistent volume for locks, limits and retries on one replica. Upstash supports deployments across hosts. In-memory records require an explicit local-development flag.
 
 ## Contracts
 

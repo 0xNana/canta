@@ -9,6 +9,7 @@ import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 
 import { getAddress, type Address } from "viem";
 import { SiteNav } from "@/components/nav/SiteNav";
 import { useSignInAvailable } from "@/components/privy/CantaPrivy";
+import { cantaApiOrigin } from "@/lib/api";
 import { publicClient, VAULT, VAULT_CONFIGURED } from "@/lib/chain";
 import { displayName, useStocks } from "@/lib/stocks";
 import { CallSheet } from "./CallSheet";
@@ -47,7 +48,7 @@ function readSaved(address: Address | null, version: number) {
 }
 
 function pageDeps(signer: WalletSigner): SendGiftDeps {
-  return { signer, publicClient, vault: VAULT, fetch: window.fetch.bind(window), origin: window.location.origin };
+  return { signer, publicClient, vault: VAULT, fetch: window.fetch.bind(window), origin: window.location.origin, apiOrigin: cantaApiOrigin() };
 }
 
 async function signerFor(wallet: ConnectedWallet, onWallet: (phase: WalletPhase, hash?: `0x${string}`) => void): Promise<WalletSigner> {

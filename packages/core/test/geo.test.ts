@@ -3,8 +3,8 @@ import { lookupPlace } from "../src/geo.js";
 
 const ghana = async () => ({ country: "GH", region1: "AA" });
 
-describe("Fly server-side geolocation", () => {
-  it("resolves a Fly-normalized client IP without trusting country headers", async () => {
+describe("server-side geolocation", () => {
+  it("resolves a platform-provided client IP without trusting country headers", async () => {
     expect(await lookupPlace("8.8.8.8", ghana)).toEqual({ country: "GH", region: "AA" });
   });
   it("keeps missing and malformed IPs unknown without a lookup", async () => {

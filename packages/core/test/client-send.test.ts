@@ -1,7 +1,7 @@
 import { decodeFunctionData, encodeAbiParameters, encodeEventTopics, encodeFunctionData, erc20Abi, getAddress, keccak256, parseAbi, recoverAddress, toHex, TransactionReceiptNotFoundError, type Address, type Hex, type PublicClient } from "viem";
 import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
 import { describe, expect, it } from "vitest";
-import { recoverPendingGift, sendGift, type PendingGift, SendGiftError, type SendGiftDeps, type SendStep } from "../src/client/send.js";
+import { callCanta, recoverPendingGift, sendGift, type PendingGift, SendGiftError, type SendGiftDeps, type SendStep } from "../src/client/send.js";
 import type { WalletSigner } from "../src/client/signer.js";
 import { cantaVaultAbi } from "../src/generated/cantaVaultAbi.js";
 import { openNote, parseLink, registerDigest } from "../src/gift.js";
@@ -18,6 +18,24 @@ const approveData = (spender: Address, amount: bigint) => encodeFunctionData({ a
 type Log = { address: Address; topics: Hex[]; data: Hex };
 type MinedTx = { from: Address; to: Address; input: Hex; status: "success" | "reverted"; blockNumber: bigint; logs: Log[] };
 type Gift = { token: Address; sender: Address; claimKey: Address; expiry: bigint; state: number; amount: bigint; sealedNote: Hex; unlockAt?: bigint };
+
+describe("callCanta", () => {
+  it("uses the API origin separately from the public origin used for gift links", async () => {
+    let requestedUrl = "";
+    const fetcher: typeof fetch = async (input) => {
+      requestedUrl = input.toString();
+      return new Response('{"ok":true}', { status: 200 });
+    };
+    const reply = await callCanta(
+      { fetch: fetcher, origin: ORIGIN, apiOrigin: "https://api.canta.example" },
+      "GET",
+      "/api/stocks",
+    );
+    expect(requestedUrl).toBe("https://api.canta.example/api/stocks");
+    expect(reply.status).toBe(200);
+  });
+});
+
 function createChain(clock: { now: () => number }) {
   let block = 100n;
   let txCount = 0;
@@ -194,6 +212,7 @@ const gift = (input: Partial<{ stock: Address; usdAmount: string; note: string; 
 describe("sendGift", () => {
   it("gifts held test tokens with exact approval and a private link, without a swap or wrap request", async () => {
     const w = createWorld({ quote: () => ({ status: 200, body: { ok: true, step: "held", stock: STOCK, usdAmount: "5", amount: (5n * E18).toString() } }) });
+    w.deps.apiOrigin = "https://api.canta.example";
     w.chain.setBalance(STOCK, w.account.address, 10n * E18);
     const run = await collect(sendGift(w.deps, gift()));
     expect(run.error).toBeNull();
@@ -201,8 +220,9 @@ describe("sendGift", () => {
     expect(w.sent).toHaveLength(2);
     expect(w.sent[0]).toEqual({ to: STOCK, data: approveData(VAULT, 5n * E18), value: 0n, chainId: 84532 });
     expect(w.chain.balance(STOCK, w.account.address)).toBe(5n * E18);
-    expect(w.requests.every((r) => new URL(r.url).pathname === "/api/quote")).toBe(true);
     const done = run.steps.at(-1) as Extract<SendStep, { kind: "done" }>;
+    expect(w.requests.every((r) => new URL(r.url).origin === w.deps.apiOrigin && new URL(r.url).pathname === "/api/quote")).toBe(true);
+    expect(new URL(done.link).origin).toBe(ORIGIN);
     const { claimKey, giftId } = parseLink(done.link);
     expect(await openNote(claimKey, w.chain.gifts.get(giftId)!.sealedNote)).toBe(NOTE);
     expect(JSON.stringify(w.requests)).not.toContain(claimKey.slice(2));

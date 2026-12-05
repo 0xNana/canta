@@ -103,6 +103,33 @@ export function json(status: number, body: unknown, extraHeaders: Record<string,
   return { status, headers: { ...headers, ...FIXED_HEADERS }, body: text };
 }
 
+/** CORS response headers for a request from the one configured browser origin. */
+export function corsHeaders(requestOrigin: string | undefined, allowedOrigin: string): Record<string, string> {
+  return requestOrigin === allowedOrigin
+    ? { "Access-Control-Allow-Origin": allowedOrigin, Vary: "Origin" }
+    : {};
+}
+
+/** Validate browser preflight requests without allowing arbitrary methods or request headers. */
+export function corsPreflightHeaders(
+  requestOrigin: string | undefined,
+  method: string | undefined,
+  requestedHeaders: string | undefined,
+  allowedOrigin: string,
+): Record<string, string> | null {
+  const allowedMethod = method?.toUpperCase();
+  if (requestOrigin !== allowedOrigin || (allowedMethod !== "GET" && allowedMethod !== "POST")) return null;
+  const headerNames = requestedHeaders === undefined ? [] : requestedHeaders.split(",").map((name) => name.trim().toLowerCase());
+  if (headerNames.some((name) => name !== "content-type")) return null;
+  return {
+    ...corsHeaders(requestOrigin, allowedOrigin),
+    "Access-Control-Allow-Methods": allowedMethod,
+    "Access-Control-Allow-Headers": "Content-Type",
+    "Access-Control-Max-Age": "600",
+    Vary: "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+  };
+}
+
 // One spelling per header. Two keys that differ only in letter case are ambiguous, so neither is
 // trusted (fail closed).
 function headerValue(headers: Record<string, string | undefined> | undefined, name: string): string | null {
@@ -133,14 +160,9 @@ function headerValue(headers: Record<string, string | undefined> | undefined, na
  */
 export function clientFromHeaders(
   headers: Record<string, string | undefined>,
-  platform: "vercel" | "fly" | "railway" | "local",
+  platform: "vercel" | "railway" | "local",
   local: { socketIp?: string | null; devCountry?: string | null } = {},
 ): { clientIp: string | null; country: string | null; region: string | null } {
-  if (platform === "fly") {
-    // Fly-Region is the proxy's location, not the visitor's country. Never trust client-supplied
-    // Vercel/Cloudflare geolocation headers on a direct Fly deployment.
-    return { clientIp: canonicalClientIp(headerValue(headers, "fly-client-ip")), country: null, region: null };
-  }
   if (platform === "railway") {
     const edge = headerValue(headers, "x-railway-edge");
     const ip = edge?.trim() ? headerValue(headers, "x-real-ip") : null;

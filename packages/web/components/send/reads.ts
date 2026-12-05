@@ -3,6 +3,7 @@ import { assertChain, CHAIN_ID } from "@canta/core/src/chain.js";
 import { cantaVaultAbi } from "@canta/core/src/generated/cantaVaultAbi.js";
 import { encodeFunctionData, isAddressEqual, parseEventLogs, type Address, type Hex } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
+import { cantaApiOrigin } from "@/lib/api";
 import { publicClient, VAULT } from "@/lib/chain";
 import type { WalletSigner } from "@canta/core/src/client/signer.js";
 import { listLinks, sealFinished, type FinalState } from "./storage";
@@ -31,7 +32,7 @@ export type GiftStatus = { state: "Open" | "Claimed" | "Refunded"; expiry: numbe
 /** One gift as Canta's server reads it from the vault, or null when the answer is missing or not what was expected. */
 export async function readGiftStatus(giftId: string): Promise<GiftStatus | null> {
   try {
-    const reply = await callCanta({ fetch: window.fetch.bind(window), origin: window.location.origin }, "GET", `/api/gift/${giftId}`);
+    const reply = await callCanta({ fetch: window.fetch.bind(window), origin: window.location.origin, apiOrigin: cantaApiOrigin() }, "GET", `/api/gift/${giftId}`);
     if (reply.status !== 200 || typeof reply.body !== "object" || reply.body === null) return null;
     const { state, expiry, unlockAt, symbol } = reply.body as Record<string, unknown>;
     if (state !== "Open" && state !== "Claimed" && state !== "Refunded") return null;

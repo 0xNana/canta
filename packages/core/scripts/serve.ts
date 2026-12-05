@@ -1,24 +1,25 @@
-// npm run serve: every Canta endpoint on this machine, for the sender agent and local development. Listens on 127.0.0.1 only, at PORT (default 3000). Settings come from the
-// repo-root .env exactly as for the hosted server, plus CANTA_DEV_COUNTRY: the country every local
-// request is treated as coming from, since there is no hosting platform here to say. Unset, the
-// claim, quote and judge routes refuse every request unless CANTA_DEV_ALLOW_UNKNOWN_COUNTRY=1.
+// npm run serve: the API for local development and the Railway service. Local settings come from
+// the repo-root .env, plus CANTA_DEV_COUNTRY: the country every local request is treated as coming
+// from. Unset, place-gated routes refuse every request unless CANTA_DEV_ALLOW_UNKNOWN_COUNTRY=1.
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { EnvError } from "../src/env.js";
-import { clientFromHeaders, json, MAX_BODY_BYTES, route, type CantaRequest, type CantaResponse, type ServerDeps } from "../src/http.js";
+import { clientFromHeaders, corsHeaders, corsPreflightHeaders, json, MAX_BODY_BYTES, route, type CantaRequest, type CantaResponse, type ServerDeps } from "../src/http.js";
+import { geoDatabase, lookupPlace } from "../src/geo.js";
 import { BootError, createServerDeps } from "../src/server-deps.js";
 
-const HOST = "127.0.0.1";
-const DEFAULT_PORT = "3000";
+const HOST = process.env.HOST?.trim() || "127.0.0.1";
+const DEFAULT_PORT = "3001";
+const PLATFORM = process.env.RAILWAY_PROJECT_ID ? "railway" : "local";
 // Node applies this timeout to receiving the request body.
 const REQUEST_TIMEOUT_MS = 30_000;
 const HEADERS_TIMEOUT_MS = 20_000;
 // Give active requests a short window to finish during shutdown.
 const SHUTDOWN_GRACE_MS = 5_000;
 
-function parsePort(text: string | undefined): number {
+function parsePort(text: string | undefined, variable: string): number {
   const value = text === undefined || text.trim() === "" ? DEFAULT_PORT : text.trim();
   const port = /^[1-9][0-9]{0,4}$/.test(value) ? Number(value) : 0;
-  if (port < 1 || port > 65_535) throw new EnvError(["PORT"]);
+  if (port < 1 || port > 65_535) throw new EnvError([variable]);
   return port;
 }
 
@@ -82,16 +83,57 @@ function send(res: ServerResponse, answer: CantaResponse, close: boolean): void 
 }
 
 async function handle(deps: ServerDeps, devCountry: string | null, req: IncomingMessage, res: ServerResponse): Promise<void> {
+  const headers = plainHeaders(req.headers);
+  const requestOrigin = headers.origin;
+  if (requestOrigin !== undefined && requestOrigin !== deps.origin) {
+    send(res, json(403, { ok: false, error: "forbidden_origin" }), true);
+    return;
+  }
+  if (req.method === "OPTIONS") {
+    const preflightPath = pathOf(req.url);
+    if (!/^\/api\/(?:stocks|quote|claim|judge|gift\/[0-9]{1,78})$/.test(preflightPath)) {
+      send(res, json(404, { ok: false, error: "not_found" }), true);
+      return;
+    }
+    const allowedMethod = preflightPath === "/api/stocks" || preflightPath.startsWith("/api/gift/") ? "GET" : "POST";
+    if (headers["access-control-request-method"]?.toUpperCase() !== allowedMethod) {
+      send(res, json(403, { ok: false, error: "forbidden_origin" }), true);
+      return;
+    }
+    const preflight = corsPreflightHeaders(
+      requestOrigin,
+      headers["access-control-request-method"],
+      headers["access-control-request-headers"],
+      deps.origin,
+    );
+    if (preflight === null) {
+      send(res, json(403, { ok: false, error: "forbidden_origin" }), true);
+      return;
+    }
+    send(res, { status: 204, headers: preflight, body: "" }, false);
+    return;
+  }
+
   let cut = true;
   try {
     const read = await readBody(req);
     cut = read.cut;
-    const headers = plainHeaders(req.headers);
-    const place = clientFromHeaders(headers, "local", { socketIp: req.socket.remoteAddress ?? null, devCountry });
-    const request: CantaRequest = { method: req.method ?? "", path: pathOf(req.url), headers, body: read.body, ...place };
-    send(res, await route(deps, request), cut);
+    const path = pathOf(req.url);
+    const place = clientFromHeaders(headers, PLATFORM, { socketIp: req.socket.remoteAddress ?? null, devCountry });
+    if (PLATFORM === "railway" && (path === "/api/claim" || path === "/api/judge")) {
+      const database = await geoDatabase();
+      const resolved = await lookupPlace(place.clientIp, async (ip) => database.lookup(ip));
+      place.country = resolved.country;
+      place.region = resolved.region;
+    }
+    const request: CantaRequest = { method: req.method ?? "", path, headers, body: read.body, ...place };
+    const answer = await route(deps, request);
+    answer.headers = { ...answer.headers, ...corsHeaders(requestOrigin, deps.origin) };
+    send(res, answer, cut);
   } catch {
-    send(res, json(500, { ok: false, error: "internal" }), true);
+    const failure = json(500, { ok: false, error: "internal" });
+    failure.headers = { ...failure.headers, ...corsHeaders(requestOrigin, deps.origin) };
+    send(res, failure, true);
   }
 }
 
@@ -106,7 +148,8 @@ async function main(): Promise<void> {
   let port: number;
   try {
     deps = await createServerDeps();
-    port = parsePort(process.env.PORT);
+    const portText = process.env.CANTA_API_PORT ?? (PLATFORM === "railway" ? process.env.PORT : undefined);
+    port = parsePort(portText, process.env.CANTA_API_PORT === undefined ? "PORT" : "CANTA_API_PORT");
   } catch (err) {
     console.error(`Canta API did not start: ${bootMessage(err)}`);
     process.exitCode = 1;
@@ -122,10 +165,10 @@ async function main(): Promise<void> {
     process.exitCode = 1;
   });
   server.listen(port, HOST, () => {
-    console.log(`Canta API listening on http://${HOST}:${port}`);
+    console.log(`Canta API listening on ${HOST === "0.0.0.0" ? "all interfaces" : HOST}:${port}`);
     console.log(`Store: ${deps.storeKind === "upstash" ? "Upstash (shared)" : deps.storeKind === "sqlite" ? "SQLite (persistent, one Machine)" : "memory, this process only (CANTA_ALLOW_MEMORY_STORE=1)"}`);
     console.log(`Vault: ${deps.vault}`);
-    console.log(`Local requests count as country: ${devCountry ?? "none (CANTA_DEV_COUNTRY is unset)"}${deps.devAllowUnknownCountry ? ", unknown allowed" : ""}`);
+    if (PLATFORM === "local") console.log(`Local requests count as country: ${devCountry ?? "none (CANTA_DEV_COUNTRY is unset)"}${deps.devAllowUnknownCountry ? ", unknown allowed" : ""}`);
     console.log(`Judge gifts: ${deps.judge === null ? "closed (CANTA_JUDGE_POOL is unset)" : `open, ${deps.judge.pool.size} in the pool`}`);
   });
 

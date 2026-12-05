@@ -14,14 +14,14 @@
     "gen-abi": "tsx scripts/gen-abi.ts"
   },
   "dependencies": {
+    "ip-location-api": "5.0.2",
     "jose": "6.2.12",
+    "tsx": "4.23.15",
     "viem": "2.57.3",
-    "zod": "4.6.6",
-    "ip-location-api": "5.0.2"
+    "zod": "4.6.6"
   },
   "devDependencies": {
     "@types/node": "26.6.4",
-    "tsx": "4.23.15",
     "typescript": "7.0.2",
     "vitest": "5.0.3"
   }

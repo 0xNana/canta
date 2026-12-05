@@ -11,8 +11,8 @@ import { readGift, readListedTokens } from "../vault.js";
 import { canonicalOrigin } from "../origin.js";
 import type { WalletSigner } from "./signer.js";
 
-/** What every browser flow needs to reach Canta's own API: the page's fetch and Canta's origin. */
-export type CantaApi = { fetch: typeof fetch; origin: string };
+/** `origin` is the frontend origin for gift links; `apiOrigin` can target a separate backend. */
+export type CantaApi = { fetch: typeof fetch; origin: string; apiOrigin?: string };
 
 /** One answer from Canta's API. `body` is parsed JSON, or null when it is not JSON or is over 64 KB. */
 export type CantaReply = { status: number; body: unknown; retryAfter: string | null };
@@ -21,7 +21,8 @@ const MAX_REPLY_CHARS = 64 * 1024;
 const DEFAULT_TIMEOUT_MS = 20_000;
 
 /**
- * One request to Canta's own API at `${origin}${path}`. `origin` goes through canonicalOrigin
+ * One request to Canta's API at `${apiOrigin}${path}` (or `${origin}${path}` when not split).
+ * The selected API origin goes through canonicalOrigin
  * (https, or http://localhost, nothing after the host), and `path` must be an /api/ path the caller
  * built from parsed values only. No redirect is followed (C13), no cookie is sent and nothing is
  * cached. `json` becomes the body with Content-Type application/json. Throws when the request
@@ -33,7 +34,7 @@ export async function callCanta(
   path: string,
   opts: { json?: unknown; headers?: Record<string, string>; timeoutMs?: number } = {},
 ): Promise<CantaReply> {
-  const origin = canonicalOrigin(deps.origin);
+  const origin = canonicalOrigin(deps.apiOrigin ?? deps.origin);
   if (typeof path !== "string" || !/^\/api\/[a-z]+(\/[0-9]{1,78})?$/.test(path)) throw new TypeError("Not a Canta API path.");
   const res = await deps.fetch(`${origin}${path}`, {
     method,

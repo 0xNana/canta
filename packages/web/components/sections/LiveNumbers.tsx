@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties } from "re
 import { Grain } from "@/components/hero/Grain";
 import { useMediaQuery } from "@/components/hero/useMediaQuery";
 import { publicClient, VAULT, VAULT_CONFIGURED } from "@/lib/chain";
+import { cantaApiOrigin } from "@/lib/api";
 import { addressUrl, shortHex, sourceUrl } from "@/lib/proof";
 import "./sections.css";
 
@@ -95,7 +96,7 @@ function parseSymbols(body: unknown): Symbols | null {
 
 async function fetchSymbols(): Promise<Symbols | null> {
   try {
-    const response = await fetch("/api/stocks", { signal: AbortSignal.timeout(STOCKS_TIMEOUT_MS), headers: { accept: "application/json" } });
+    const response = await fetch(`${cantaApiOrigin()}/api/stocks`, { signal: AbortSignal.timeout(STOCKS_TIMEOUT_MS), headers: { accept: "application/json" } });
     return response.ok ? parseSymbols(await response.json()) : null;
   } catch {
     return null;

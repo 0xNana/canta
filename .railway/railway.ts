@@ -6,7 +6,7 @@ export default defineRailway(() => {
     sizeMB: 1024,
   });
 
-  const web = service("canta", {
+  const api = service("canta", {
     source: github("0xNana/canta", { branch: "main" }),
     build: { builder: "DOCKERFILE", dockerfilePath: "Dockerfile" },
     deploy: {
@@ -22,7 +22,7 @@ export default defineRailway(() => {
     },
     env: {
       NODE_ENV: "production",
-      HOSTNAME: "0.0.0.0",
+      HOST: "0.0.0.0",
       PORT: "3000",
       BASE_SEPOLIA_RPC_URL: "https://sepolia.base.org",
       CANTA_VAULT_ADDRESS: "0x6815D8d4E3a306AfC20B05b7c1dEb8beF6441936",
@@ -40,6 +40,6 @@ export default defineRailway(() => {
   });
 
   return project("canta", {
-    resources: [web, data],
+    resources: [api, data],
   });
 });

@@ -4,7 +4,7 @@ Canta packages a stock position as a gift on Base Sepolia. The sender chooses a 
 
 ## Try the walkthrough
 
-Use Node 22 and run the web workspace.
+Use Node 22 to run the web workspace.
 
 ```sh
 npm ci
@@ -12,6 +12,8 @@ npm run dev --workspace=@canta/web
 ```
 
 Open [the interactive demo](http://localhost:3000/#demo). It simulates wallet balances, escrow, claims, and refunds in the browser without a wallet or a deployed vault.
+
+For live API features, copy `.env.example` to `.env` and configure the server settings there, including a deployed vault, its matching relayer key, and either SQLite or `CANTA_ALLOW_MEMORY_STORE=1` for local use. Then start `npm run serve --workspace=@canta/core` in a second terminal. The frontend runs on port 3000 and the local API on port 3001.
 
 - **Eligible claim.** Create a gift, send the demo link, open it as the recipient, choose **Eligible location**, confirm the declaration, and claim. The position moves from the demo sender to escrow, then to the demo recipient.
 - **Blocked claim and refund.** Run another gift with **Restricted location**. Canta refuses the claim. Advance to expiry and click **Refund to sender**. Escrow returns to zero and the sender gets the full demo position back.
@@ -52,4 +54,4 @@ Set the funded testnet `DEPLOYER_PRIVATE_KEY` and a separate funded relayer in `
 | RPC | `https://sepolia.base.org` |
 | Explorer | [Base Sepolia Blockscout](https://base-sepolia.blockscout.com) |
 
-[Base network information](https://docs.base.org/get-started/connect-to-base) · [Test ETH faucets](https://docs.base.org/get-started/get-funds) · [Architecture](ARCHITECTURE.md) · [Railway deployment](docs/railway-deployment.md) · [Fly deployment](docs/fly-deployment.md) · [Release checks](docs/release-checks.md)
+[Base network information](https://docs.base.org/get-started/connect-to-base) · [Test ETH faucets](https://docs.base.org/get-started/get-funds) · [Architecture](ARCHITECTURE.md) · [Vercel frontend](docs/vercel-deployment.md) · [Railway API](docs/railway-deployment.md) · [Release checks](docs/release-checks.md)

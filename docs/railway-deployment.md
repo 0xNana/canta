@@ -1,6 +1,6 @@
 # Deploy the Canta API on Railway
 
-The Railway service runs only the API. The Next.js frontend is deployed separately on Vercel; browser requests go directly to the Railway domain. Railway Infrastructure as Code in [`.railway/railway.ts`](../.railway/railway.ts) creates one GitHub-connected API service and a 1 GB persistent volume mounted at `/data`. It is pinned to one replica because SQLite claim records must not be shared across replicas. The local GeoIP database also lives on this volume.
+The Railway service runs only the API. The Next.js frontend is deployed separately on Vercel; browser requests go directly to the Railway domain. Railway Infrastructure as Code in [`.railway/railway.ts`](../.railway/railway.ts) creates one GitHub-connected API service and a 500 MB persistent volume mounted at `/data`. It is pinned to one replica because SQLite claim records must not be shared across replicas. The local GeoIP database also lives on this volume.
 
 Create or select a Railway project and connect this repository to GitHub. Install the Railway CLI, authenticate, link the repository to the target project and environment, then inspect and apply the configuration:
 

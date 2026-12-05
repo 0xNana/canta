@@ -3,7 +3,7 @@ import { defineRailway, github, preserve, project, service, volume } from "railw
 export default defineRailway(() => {
   const data = volume("canta-data", {
     region: "europe-west2",
-    sizeMB: 1024,
+    sizeMB: 500,
   });
 
   const api = service("canta", {
@@ -29,7 +29,7 @@ export default defineRailway(() => {
       NEXT_PUBLIC_CANTA_VAULT_ADDRESS: "0x6815D8d4E3a306AfC20B05b7c1dEb8beF6441936",
       NEXT_PUBLIC_PRIVY_APP_ID: "cmmansa0x009y0cjgu4ucs56n",
       CANTA_SQLITE_PATH: "/data/canta.sqlite",
-      CANTA_PUBLIC_ORIGIN: preserve(),
+      CANTA_PUBLIC_ORIGIN: "https://sendcanta.vercel.app",
       RELAYER_PRIVATE_KEY: preserve(),
       ILA_FIELDS: "country,region1",
       ILA_DATA_DIR: "/data/geoip",
